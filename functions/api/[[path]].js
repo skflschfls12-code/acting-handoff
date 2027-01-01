@@ -12,7 +12,7 @@ const MAX_ACC = 3000;   // 휴대폰 위치 오차는 이만큼까지만 봐줌 
 
 export async function onRequest(ctx) {
   const { request, env } = ctx;
-  if (!env.DB) return json({ ok: false, err: 'nodb', msg: 'Cloudflare 설정에서 D1 연결(변수 이름 DB)을 확인해 주세요.' }, 500);
+  if (!env.DB) return json({ ok: false, err: 'nodb', msg: 'Cloudflare 설정에서 D1 연결(변수 이름 DB) 확인 필요.' }, 500);
   const db = env.DB;
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api\/?/, '');

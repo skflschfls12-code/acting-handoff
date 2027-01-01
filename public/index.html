@@ -42,12 +42,26 @@ button{cursor:pointer}
 .sec p{margin:6px 0;font-size:.9rem}
 .warnbar{display:none}
 /* 확인 서명 */
-.signbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
-.signbar .lb{font-weight:700;font-size:.92rem}
-.signbar .lb::after{content:"구두 인계 금지";margin-left:8px;font-size:.72rem;font-weight:600;color:var(--red);background:var(--redbg);border-radius:999px;padding:2px 8px;vertical-align:1px}
-.signbar .who{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem}
-.signbar .who span{white-space:nowrap}
-.signbar .act{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.signbar{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.sgHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.signbar .lb{font-weight:700;font-size:.95rem}
+.sgNo{font-size:.72rem;font-weight:600;color:var(--red);background:var(--redbg);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.signbar .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.wc{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:8px;padding:7px 8px;min-width:0}
+.wc .wn{font-size:.86rem;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.wc .wn.none{color:var(--faint)}
+.signbar .act{display:flex;flex-direction:column;gap:8px}
+.actL{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sgDate{font-size:.86rem;color:var(--mut);font-weight:600}
+.signbar .act .btn{width:100%;padding:10px 14px}
+.signbar .signed{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--grnbg);border-radius:8px;padding:9px}
+@media(min-width:900px){
+  .signbar{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 18px;padding:12px 16px}
+  .sgHead{justify-content:flex-start}
+  .signbar .who{max-width:560px}
+  .signbar .act{flex-direction:row;align-items:center}
+  .signbar .act .btn{width:auto}
+}
 .seg{display:inline-flex;background:var(--soft);border-radius:8px;padding:2px;gap:2px}
 .seg button{border:0;background:none;padding:5px 11px;font-weight:600;border-radius:6px;color:var(--mut);font-size:.9rem}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.12)}
@@ -216,7 +230,7 @@ mark.hl{background:#FEF08A;color:inherit;padding:0 2px;border-radius:3px}
     <div><h1 style="display:inline">액팅 인계</h1><span id="today" class="dt"></span></div>
     <div class="r"><button id="meBtn" class="me" type="button"></button></div>
   </header>
-  <div class="warnbar">구두 인계 금지 · 모든 인계는 여기에 남겨주세요</div>
+  <div class="warnbar">구두 인계 금지 · 모든 인계는 여기에 남기기</div>
   <section id="signbar" class="signbar"></section>
   <nav id="tabs" class="tabs"></nav>
   <main id="view"></main>
@@ -292,9 +306,9 @@ async function api(path,opt){const r=await fetch('/api/'+path,Object.assign({cre
   return j}
 const post=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 function call(action,p){return post('rpc',Object.assign({action,name:ME},p||{}))}
-const ERR={name:'이름을 먼저 정해 주세요.',
-  empty:'내용을 입력해 주세요.',date:'날짜를 확인해 주세요.',shift:'근무(D/E/N)를 골라 주세요.',notfound:'이미 지워졌거나 찾을 수 없음..',
-  table:'잘못된 요청이에요.',action:'잘못된 요청.',admin:'관리자만 할 수 있어요.',server:'서버 오류.',bad:'입력한 내용을 확인해 주세요.'};
+const ERR={name:'이름 먼저 정하기.',
+  empty:'내용 입력하기.',date:'날짜 확인하기.',shift:'근무(D/E/N) 선택하기.',notfound:'이미 지워졌거나 찾을 수 없음..',
+  table:'잘못된 요청.',action:'잘못된 요청.',admin:'관리자만 가능.',server:'서버 오류.',bad:'입력한 내용 확인하기.'};
 function errMsg(r){return (ERR[r.err]||'저장 실패.')+(r.msg?' ('+r.msg+')':'')}
 async function act(action,p){
   pending++;
@@ -325,7 +339,7 @@ async function toggleItem(t,id){const it=find(t,id);if(!it)return;const was={don
   Object.assign(it,r.item);render();
   if(done)toast(t==='expiry'?'교체 완료로 표시.':t==='memo'?'확인완료.':'완료로 표시.',()=>toggleItem(t,id))}
 async function removeItem(t,id){const it=find(t,id);if(!it)return;
-  if(!confirm('이 '+TNAME[t]+' 항목을 지울까요?\n(지운 기록은 서버에 남아요)'))return;
+  if(!confirm('이 '+TNAME[t]+' 항목 삭제하기?\n(지운 기록은 서버에 남음)'))return;
   const i=S[t].indexOf(it);S[t].splice(i,1);render();
   const r=await act('remove',{table:t,id});if(!r){S[t].splice(i,0,it);render()}}
 
@@ -353,14 +367,14 @@ function noteHtml(x){if(!x.note)return '';const k='nt-'+x.id;
   return '<details class="nt" data-k="'+k+'"'+(UI.open.has(k)?' open':'')+'><summary>메모 보기</summary><div class="tx">'+fmt(x.note)+'</div></details>'}
 function hoItem(x){const ntc=x.kind==='공지';
   return '<div class="it'+(x.done?' done':'')+'" data-t="handoff" data-id="'+esc(x.id)+'">'+
-    (ntc&&!x.done?'<span class="pin" title="공지">📢</span>':'<button type="button" class="ck" data-act="toggle" title="'+(x.done?'완료 취소':'해결했어요')+'">✓</button>')+
+    (ntc&&!x.done?'<span class="pin" title="공지">📢</span>':'<button type="button" class="ck" data-act="toggle" title="'+(x.done?'완료 취소':'해결 완료')+'">✓</button>')+
     '<div class="bd"><div class="tx">'+fmt(x.text)+'</div>'+thumbs(x)+noteHtml(x)+
     meta([mdw(x.date),'<span>'+esc(x.by)+'</span>',isPinned(x)?'<span class="bdg pinb">📌 고정</span>':'',ntc?'<span class="bdg ntc">공지</span>':'',isNew(x)?'<span class="bdg new">NEW</span>':'',doneTag(x,ntc?'내림':'해결'),
       lk('reply','답글'),ntc&&!x.done?lk('toggle','내리기'):'',!x.done?lk('pin',x.pin?'고정 해제':'📌 고정'):'',lk('edit','수정'),lk('del','삭제')])+replyHtml(x)+'</div></div>'}
 
 function taskItem(x,showDate){
   return '<div class="it'+(x.done?' done':'')+'" data-t="task" data-id="'+esc(x.id)+'">'+
-    '<button type="button" class="ck" data-act="toggle" title="'+(x.done?'완료 취소':'했어요')+'">✓</button>'+
+    '<button type="button" class="ck" data-act="toggle" title="'+(x.done?'완료 취소':'완료')+'">✓</button>'+
     '<div class="bd"><div class="tx">'+fmt(x.text)+'</div>'+
     meta([showDate?mdw(x.date):'',x.shift?'<span class="sh '+x.shift+'">'+x.shift+'</span>':'<span class="bdg mut">근무 무관</span>','<span>'+esc(x.by)+'</span>',
       isNew(x)?'<span class="bdg new">NEW</span>':'',doneTag(x),lk('reply','답글'),lk('edit','수정'),lk('del','삭제')])+replyHtml(x)+'</div></div>'}
@@ -425,7 +439,7 @@ function secTask(){
         later=open.filter(x=>!over.includes(x)&&!now.includes(x));
   let h='<section class="sec" id="secTask"><div class="sh2"><h2>꼭 해야 할 일<small>근무별</small></h2><button type="button" class="add" data-new="task">+ 할 일</button></div>';
   if(over.length)h+='<div class="overdue"><div class="sub red">⚠️ 미완료 — 지난 근무에서 못 한 일 ('+over.length+')</div>'+over.map(x=>taskItem(x,true)).join('')+'</div>';
-  h+='<div class="sub">지금 근무 · '+mdw(cur.date)+' <span class="sh '+cur.shift+'">'+cur.shift+'</span></div>'+(now.length?now.map(x=>taskItem(x,false)).join(''):'<div class="empty">이번 근무에 등록된 할 일이 없어요.</div>');
+  h+='<div class="sub">지금 근무 · '+mdw(cur.date)+' <span class="sh '+cur.shift+'">'+cur.shift+'</span></div>'+(now.length?now.map(x=>taskItem(x,false)).join(''):'<div class="empty">이번 근무에 등록된 할 일 없음.</div>');
   if(later.length)h+='<div class="sub">예정</div>'+later.map(x=>taskItem(x,true)).join('');
   return h+doneBlock('task',recentDone('task'),x=>taskItem(x,true),'최근 완료')+'</section>'}
 
@@ -433,12 +447,12 @@ function secExpiry(){
   const open=S.expiry.filter(x=>!x.done).sort((a,b)=>a.date<b.date?-1:1);
   const warn=open.filter(x=>dayDiff(x.date)<=WARN_DAYS).length;
   return '<section class="sec" id="secEx"><div class="sh2"><h2>교체/점검 물품<small>'+(warn?'<b style="color:var(--red)">임박 '+warn+'</b> · ':'')+open.length+'개</small></h2><button type="button" class="add" data-new="expiry">+ 물품</button></div>'+
-    (open.length?open.map(exItem).join(''):'<div class="empty">등록된 물품이 없어요.</div>')+doneBlock('expiry',recentDone('expiry'),exItem,'최근 교체')+'</section>'}
+    (open.length?open.map(exItem).join(''):'<div class="empty">등록된 물품 없음.</div>')+doneBlock('expiry',recentDone('expiry'),exItem,'최근 교체')+'</section>'}
 
 function secMemo(){
   const open=S.memo.filter(x=>!x.done).sort((a,b)=>(isToMe(b)-isToMe(a))||(a.created<b.created?1:-1));
   return '<section class="sec" id="secMemo"><div class="sh2"><h2>요청/전달 메모</h2><button type="button" class="add" data-new="memo">+ 메모</button></div>'+
-    (open.length?open.map(memoItem).join(''):'<div class="empty">남아있는 메모가 없어요.</div>')+doneBlock('memo',recentDone('memo'),memoItem,'최근 확인')+'</section>'}
+    (open.length?open.map(memoItem).join(''):'<div class="empty">남아있는 메모 없음.</div>')+doneBlock('memo',recentDone('memo'),memoItem,'최근 확인')+'</section>'}
 
 function infoOrder(a,b){const x=parseFloat(a.order),y=parseFloat(b.order);return (isNaN(x)?1e9:x)-(isNaN(y)?1e9:y)||(a.created<b.created?-1:1)}
 function secInfo(){
@@ -487,13 +501,15 @@ async function runHistory(){HIST.month=$('hMonth').value;HIST.q=$('hQ').value.tr
 
 // 확인 서명 바
 function renderSign(){
-  const cur=SIGNSH||curShift(),td=todayStr();
+  // D·E·N 칸은 지금 근무 날짜 기준 (새벽은 전날 N 근무라서 오늘 날짜로 보면 비어 보임)
+  const cur=SIGNSH||curShift(),td=curShift().date;
   const names=(d,s)=>S.sign.filter(x=>x.date===d&&x.shift===s).map(x=>x.name);
   const mine=S.sign.find(x=>x.date===cur.date&&x.shift===cur.shift&&x.name===ME);
-  $('signbar').innerHTML='<span class="lb">오늘 확인</span><div class="who">'+SH.map(s=>{const n=names(td,s);
-      return '<span><span class="sh '+s+'">'+s+'</span> '+(n.length?esc(n.join(', ')):'<span style="color:var(--mut)">—</span>')+'</span>'}).join('')+'</div>'+
-    '<div class="act"><span style="font-size:.85rem;color:var(--mut)">'+mdw(cur.date)+'</span><div class="seg" id="sgSeg">'+SH.map(s=>'<button type="button" data-s="'+s+'" class="'+(s===cur.shift?'on':'')+'">'+s+'</button>').join('')+'</div>'+
-    (mine?'<span class="signed">✓ '+esc(ME)+' 확인함</span> <button type="button" class="lk" id="unsign">취소</button>':'<button type="button" class="btn pri" id="signBtn">인계 확인 완료</button>')+'</div>';
+  $('signbar').innerHTML='<div class="sgHead"><span class="lb">오늘 확인</span><span class="sgNo">구두 인계 금지</span></div>'+
+    '<div class="who">'+SH.map(s=>{const n=names(td,s);
+      return '<div class="wc"><span class="sh '+s+'">'+s+'</span><span class="wn'+(n.length?'':' none')+'">'+(n.length?esc(n.join(', ')):'—')+'</span></div>'}).join('')+'</div>'+
+    '<div class="act"><div class="actL"><span class="sgDate">'+mdw(cur.date)+'</span><div class="seg" id="sgSeg">'+SH.map(s=>'<button type="button" data-s="'+s+'" class="'+(s===cur.shift?'on':'')+'">'+s+'</button>').join('')+'</div></div>'+
+    (mine?'<div class="signed"><span>✓ '+esc(ME)+' 확인함</span><button type="button" class="lk" id="unsign">취소</button></div>':'<button type="button" class="btn pri" id="signBtn">인계 확인 완료</button>')+'</div>';
   // 다른 근무를 고르면: 새벽(N 근무 중)에 D/E를 고른 경우만 오늘 날짜, 나머지는 현재 근무 날짜
   $('sgSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=curShift(),s=b.dataset.s;
     SIGNSH={date:c.shift==='N'&&s!=='N'&&new Date().getHours()<SHIFT_START.D?todayStr():c.date,shift:s};renderSign()};
@@ -589,7 +605,7 @@ function openForm(title,fields,init,onSave,onInput){
     const bad=fields.find(f=>f.req&&!v[f.k]);if(bad){$('ferr').textContent=bad.label+'을(를) 입력해야함.';return}
     $('fs').disabled=true;$('fs').textContent='저장 중…';
     try{for(const m of IM)if(m.blob){await IMG.put(m.name,m.blob);delete m.blob}}
-    catch(e){toast('사진을 올리지 못했어요. 다시 저장해 주세요.');$('fs').disabled=false;$('fs').textContent='저장';return}
+    catch(e){toast('사진 올리기 실패. 다시 저장하기.');$('fs').disabled=false;$('fs').textContent='저장';return}
     const ok=await onSave(v);
     if(ok)dlg.close();else{$('fs').disabled=false;$('fs').textContent='저장'}};
   dlg.showModal();
@@ -597,8 +613,8 @@ function openForm(title,fields,init,onSave,onInput){
 }
 const shiftOpts=[['D','D'],['E','E'],['N','N'],['','근무 무관']];
 const FORMS={
-  handoff:()=>[{k:'text',label:'인계 내용',type:'textarea',req:1,ph:'예) l-tube(16Fr) 여분 없어서 못 받았습니다. 입고되면 받아주세요.'},
-    {k:'kind',label:'종류',type:'seg',opts:[['해결','해결 필요 (해결되면 체크)'],['공지','공지 (체크 없음)']],hint:'"물품 아껴 써주세요" 같은 안내는 공지, 받아야 할 물건·해야 할 일은 해결 필요.'},
+  handoff:()=>[{k:'text',label:'인계 내용',type:'textarea',req:1,ph:'예) l-tube(16Fr) 여분 없어서 못 받았습니다. 입고되면 받기.'},
+    {k:'kind',label:'종류',type:'seg',opts:[['해결','해결 필요 (해결되면 체크)'],['공지','공지 (체크 없음)']],hint:'"물품 아껴 쓰기" 같은 안내는 공지, 받아야 할 물건·해야 할 일은 해결 필요.'},
     {k:'note',label:'펼쳐 보는 메모 (선택)',type:'textarea',ph:'더 자세히 적고 싶은 내용은 여기에. 목록에서는 접혀 있다가 [메모 보기]를 누르면 보임.'},
     {k:'imgs',label:'사진 (선택)',type:'imgs'},
     {k:'date',label:'날짜',type:'date',req:1},
@@ -719,30 +735,30 @@ document.addEventListener('click',e=>{const im=e.target.closest('img[data-view]'
 // 휴대폰은 아이디·비밀번호로 로그인. 병원 근처인지 위치를 확인하고, 그 근무가 끝날 때까지 열림.
 let AUTH={pc:false,user:null,place:null};
 const isAdminUser=()=>!!(AUTH.user&&AUTH.user.role==='admin');
-const AUTH_ERR={wrong:'아이디 또는 비밀번호가 맞지 않아요.',locked:'비밀번호를 여러 번 틀려서 10분 동안 잠겼어요. 잠시 뒤에 다시 해주세요.',
-  bad:'입력한 내용을 확인해 주세요. (아이디: 영문 소문자·숫자 3~20자, 비밀번호: 6자 이상)',already:'관리자 계정이 이미 있어요. 새로고침해 주세요.',
-  origin:'잘못된 접근이에요.',nodb:'서버 설정(D1 연결)을 확인해 주세요.',server:'서버 오류가 났어요.'};
+const AUTH_ERR={wrong:'아이디 또는 비밀번호가 맞지 않음.',locked:'비밀번호를 여러 번 틀려서 10분 동안 잠김. 잠시 뒤 다시 시도.',
+  bad:'입력한 내용 확인하기. (아이디: 영문 소문자·숫자 3~20자, 비밀번호: 6자 이상)',already:'관리자 계정이 이미 있음. 새로고침하기.',
+  origin:'잘못된 접근.',nodb:'서버 설정(D1 연결) 확인 필요.',server:'서버 오류.'};
 function authBox(html){const a=$('auth');a.innerHTML='<div class="authbox"><h1>액팅 인계</h1>'+html+'</div>';a.classList.remove('hide');$('app').classList.add('hide')}
 const authInp=(id,label,ph,type)=>'<div class="f"><label for="'+id+'">'+label+'</label><input id="'+id+'" class="inp" type="'+(type||'text')+'" placeholder="'+esc(ph||'')+'" autocomplete="'+(type==='password'?'current-password':'username')+'" autocapitalize="off"></div>';
 function showMsg(t){authBox('<p>'+esc(t)+'</p><button type="button" class="btn pri wide" onclick="location.reload()">다시 시도</button>')}
 function showSetup(){
-  authBox('<p class="lead">처음 한 번, <b>관리자 계정</b>을 만들어 주세요.<br>다른 선생님들 계정은 관리자가 [데이터] 탭에서 만들어요.</p><form id="auF">'+
+  authBox('<p class="lead">처음 한 번, <b>관리자 계정</b> 만들기.<br>다른 선생님들 계정은 관리자가 [데이터] 탭에서 만듦.</p><form id="auF">'+
     authInp('auName','이름','예) 장수민')+authInp('auLogin','아이디','영문 소문자·숫자 3~20자')+authInp('auPw','비밀번호','6자 이상','password')+authInp('auPw2','비밀번호 확인','','password')+
     '<p class="err" id="auErr"></p><button class="btn pri wide" type="submit" id="auGo">관리자 계정 만들기</button></form>');
   $('auF').onsubmit=async e=>{e.preventDefault();const pw=$('auPw').value;
-    if(pw!==$('auPw2').value){$('auErr').textContent='비밀번호가 서로 달라요.';return}
+    if(pw!==$('auPw2').value){$('auErr').textContent='비밀번호가 서로 다름.';return}
     $('auGo').disabled=true;
     try{const r=await post('setup',{name:$('auName').value.trim(),login:$('auLogin').value.trim(),password:pw});
-      if(r.ok){boot();return}$('auErr').textContent=AUTH_ERR[r.err]||'만들지 못했어요.'}
-    catch(e){$('auErr').textContent='서버에 연결하지 못했어요.'}
+      if(r.ok){boot();return}$('auErr').textContent=AUTH_ERR[r.err]||'만들기 실패.'}
+    catch(e){$('auErr').textContent='서버 연결 실패.'}
     $('auGo').disabled=false}}
 function getLocation(){return new Promise((ok,no)=>{
-  if(!navigator.geolocation){no(new Error('이 기기는 위치 기능이 없어요.'));return}
-  navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>no(new Error(e.code===1?'위치 권한을 허용해 주세요. (주소창 왼쪽 아이콘 → 권한 → 위치)':'위치를 찾지 못했어요. 잠시 뒤 다시 해주세요.')),
+  if(!navigator.geolocation){no(new Error('이 기기는 위치 기능 없음.'));return}
+  navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>no(new Error(e.code===1?'위치 권한 허용 필요. (주소창 왼쪽 아이콘 → 권한 → 위치)':'위치를 찾지 못함. 잠시 뒤 다시 시도.')),
     {enableHighAccuracy:true,timeout:15000,maximumAge:60000})})}
 function showAuth(){
   authBox('<form id="auF">'+authInp('auLogin','아이디')+authInp('auPw','비밀번호','','password')+
-    '<p class="hint">휴대폰은 <b>병원 근처에서만</b> 로그인돼요. 위치 권한을 물어보면 허용해 주세요.<br>로그인하면 지금 근무가 끝날 때까지 열려 있어요.</p>'+
+    '<p class="hint">휴대폰은 <b>병원 근처에서만</b> 로그인됨. 위치 권한을 물어보면 허용.<br>로그인하면 지금 근무가 끝날 때까지 열려 있음.</p>'+
     '<p class="err" id="auErr"></p><button class="btn pri wide" type="submit" id="auGo">로그인</button></form>');
   $('auLogin').focus();
   $('auF').onsubmit=async e=>{e.preventDefault();const go=$('auGo'),er=$('auErr');er.textContent='';go.disabled=true;go.textContent='확인 중…';
@@ -752,13 +768,13 @@ function showAuth(){
         go.textContent='위치 확인 중…';
         const c=await getLocation();r=await post('login',Object.assign(body,{lat:c.latitude,lon:c.longitude,acc:c.accuracy}))}
       if(r.ok){boot();return}
-      if(r.err==='far')er.textContent='병원 근처에서만 열 수 있어요. (병원까지 약 '+(r.dist/1000).toFixed(1)+'km, 위치 오차 약 '+(r.acc>=1000?(r.acc/1000).toFixed(1)+'km':r.acc+'m')+')';
-      else er.textContent=(AUTH_ERR[r.err]||'로그인하지 못했어요.')+(r.err==='wrong'&&r.left!=null?' (남은 기회 '+r.left+'번)':'');
-    }catch(e){er.textContent=e.message&&e.message!=='login'?e.message:'서버에 연결하지 못했어요.'}
+      if(r.err==='far')er.textContent='병원 근처에서만 열 수 있음. (병원까지 약 '+(r.dist/1000).toFixed(1)+'km, 위치 오차 약 '+(r.acc>=1000?(r.acc/1000).toFixed(1)+'km':r.acc+'m')+')';
+      else er.textContent=(AUTH_ERR[r.err]||'로그인 실패.')+(r.err==='wrong'&&r.left!=null?' (남은 기회 '+r.left+'번)':'');
+    }catch(e){er.textContent=e.message&&e.message!=='login'?e.message:'서버 연결 실패.'}
     go.disabled=false;go.textContent='로그인'}}
 function accountMenu(){
   dlg.innerHTML='<form class="fm"><h3>'+esc(AUTH.user.name)+'</h3><p style="margin:0 0 14px;color:var(--mut);font-size:.9rem">아이디 '+esc(AUTH.user.login)+(isAdminUser()?' · 관리자':'')+
-    (AUTH.pc?'<br>병원 PC에서 로그인함':'<br>지금 근무가 끝나면 자동으로 로그아웃돼요')+'</p>'+
+    (AUTH.pc?'<br>병원 PC에서 로그인함':'<br>지금 근무가 끝나면 자동으로 로그아웃됨')+'</p>'+
     '<div class="fb"><button type="button" class="btn" id="fx">닫기</button><button type="button" class="btn pri" id="lo">로그아웃</button></div></form>';
   $('fx').onclick=()=>dlg.close();$('lo').onclick=async()=>{dlg.close();await logout()};dlg.showModal()}
 async function logout(){try{await post('logout',{})}catch(e){}sset('ho_seen_base',null);sset('ho_seen_base_set',null);ME='';sset('ho_name',null);boot()}
@@ -766,7 +782,7 @@ async function logout(){try{await post('logout',{})}catch(e){}sset('ho_seen_base
 // ===== 시작 =====
 async function boot(){
   let me=null;try{me=await api('me')}catch(e){}
-  if(!me||!me.ok){showMsg(me&&me.err==='nodb'?AUTH_ERR.nodb:'서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');return}
+  if(!me||!me.ok){showMsg(me&&me.err==='nodb'?AUTH_ERR.nodb:'서버 연결 실패. 인터넷 연결 확인 후 다시 시도.');return}
   AUTH={pc:!!me.pc,user:me.user||null,place:me.place||null};USERS=null;
   if(me.setup){showSetup();return}
   if(!AUTH.pc&&!AUTH.user){showAuth();return}
@@ -795,13 +811,13 @@ function secData(){
   const adm=isAdminUser(),pl=AUTH.place;
   let h='<div class="dgrid"><div class="col">';
   h+='<section class="sec"><div class="sh2"><h2>이 기기</h2></div>'+
-    (AUTH.pc?'<p><span class="ok">✓ 병원 PC로 등록됨</span> — 로그인 없이 열리고, 이름을 골라서 써요.</p>'
-      :'<p>병원 PC로 등록되지 않은 기기예요.</p>')+
+    (AUTH.pc?'<p><span class="ok">✓ 병원 PC로 등록됨</span> — 로그인 없이 열리고, 이름을 골라서 씀.</p>'
+      :'<p>병원 PC로 등록되지 않은 기기.</p>')+
     (AUTH.user?'<p><b>'+esc(AUTH.user.name)+'</b>(으)로 로그인됨'+(adm?' · 관리자':'')+'</p>':'')+
     '<div class="dbtns">'+(adm&&!AUTH.pc?'<button type="button" class="btn pri" data-d="regpc">이 PC를 병원 PC로 등록</button>':'')+
     (AUTH.pc?'<button type="button" class="btn" data-d="unpc">병원 PC 등록 풀기</button>':'')+
     (AUTH.user?'<button type="button" class="btn" data-d="logout">로그아웃</button>':'<button type="button" class="btn" data-d="login">관리자 로그인</button>')+'</div>'+
-    (adm&&!AUTH.pc?'<p style="color:var(--mut)">병원 액팅 PC에서만 등록하세요. 등록한 PC는 로그인 없이 누구나 열 수 있어요.</p>':'')+'</section>';
+    (adm&&!AUTH.pc?'<p style="color:var(--mut)">병원 액팅 PC에서만 등록할 것. 등록한 PC는 로그인 없이 누구나 열 수 있음.</p>':'')+'</section>';
   if(adm){
     if(USERS===null){USERS=[];loadUsers()}
     h+='<section class="sec"><div class="sh2"><h2>계정 관리</h2><button type="button" class="add" data-d="adduser">+ 계정</button></div>'+
@@ -810,14 +826,14 @@ function secData(){
         '<div class="ub"><button type="button" class="lk" data-d="upw">비밀번호 바꾸기</button>'+
         (u.id!==AUTH.user.id?'<button type="button" class="lk" data-d="urole">'+(u.role==='admin'?'일반으로':'관리자로')+'</button><button type="button" class="lk" data-d="uact">'+(u.active?'사용 중지':'다시 사용')+'</button>':'')+
         '</div></div>').join(''):'<p style="color:var(--mut)">불러오는 중…</p>')+
-      '<p style="color:var(--mut)">사용 중지하면 그 사람은 바로 로그아웃되고 다시 로그인할 수 없어요. 쓴 인계는 그대로 남아요.</p></section>';
+      '<p style="color:var(--mut)">사용 중지하면 그 사람은 바로 로그아웃되고 다시 로그인 불가. 쓴 인계는 그대로 남음.</p></section>';
     h+='<section class="sec"><div class="sh2"><h2>병원 위치</h2></div>'+
       (pl?'<p>기준 위치 '+pl.lat.toFixed(5)+', '+pl.lon.toFixed(5)+' · 반경 <b>'+pl.radius+'m</b></p>':'')+
-      '<p style="color:var(--mut)">휴대폰은 이 반경 근처에서만 로그인돼요. 휴대폰 위치 오차만큼은 봐줘요 (최대 3km).</p>'+
+      '<p style="color:var(--mut)">휴대폰은 이 반경 근처에서만 로그인됨. 휴대폰 위치 오차만큼은 봐줌 (최대 3km).</p>'+
       '<div class="dbtns"><button type="button" class="btn" data-d="here">지금 위치를 병원으로 설정</button><button type="button" class="btn" data-d="radius">반경 바꾸기</button></div></section>';
     h+='<section class="sec"><div class="sh2"><h2>백업 · 불러오기</h2></div>'+
       '<div class="dbtns"><button type="button" class="btn" data-d="export">백업 파일 내려받기</button><button type="button" class="btn" data-d="import">백업 파일 불러오기</button></div>'+
-      '<p style="color:var(--mut)">불러오면 지금 서버의 인계 데이터를 <b>덮어써요</b> (불러오기 전에 지금 상태를 먼저 내려받아요). 병원 PC에서 쓰던 백업 파일도 불러올 수 있어요.</p>'+
+      '<p style="color:var(--mut)">불러오면 지금 서버의 인계 데이터를 <b>덮어씀</b> (불러오기 전에 지금 상태를 먼저 내려받음). 병원 PC에서 쓰던 백업 파일도 불러오기 가능.</p>'+
       '<input type="file" id="impFile" accept=".json,application/json" class="hide"></section>';
   }
   h+='</div><div class="col">'+
@@ -836,11 +852,11 @@ async function exportDb(){toast('백업 파일 만드는 중…');
   for(const n of allImgNames(out)){try{const b=await IMG.get(n);if(b)out.images[n]=await blobToDataUrl(b)}catch(e){}}
   const blob=new Blob([JSON.stringify(out)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='액팅인계_백업_'+todayStr()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  toast('백업 파일을 내려받았어요.');return true}
+  toast('백업 파일 내려받음.');return true}
 async function importDb(file){
   let d;try{d=JSON.parse(await file.text())}catch(e){toast('파일을 읽지 못함. JSON 파일이 맞는지 확인하기.');return}
   const nd=normDb(d);if(!TABLE_KEYS.some(k=>nd[k].length)&&!nd.periods.length){toast('인계 데이터가 없는 파일임.');return}
-  if(!confirm('이 파일로 서버의 인계 데이터를 바꿀까요?\n(인계 '+nd.handoff.length+'건, 확인 '+nd.sign.length+'건)\n\n바꾸기 전에 지금 상태를 백업 파일로 먼저 내려받아요.'))return;
+  if(!confirm('이 파일로 서버의 인계 데이터 바꾸기?\n(인계 '+nd.handoff.length+'건, 확인 '+nd.sign.length+'건)\n\n바꾸기 전에 지금 상태를 백업 파일로 먼저 내려받음.'))return;
   if(TABLE_KEYS.some(k=>S[k].length)&&!(await exportDb()))return;
   // 여러 번에 나눠 보냄 (서버 한 번에 300줄씩)
   const rows=[];TABLE_KEYS.forEach(t=>nd[t].forEach(x=>rows.push([t,x])));
@@ -853,7 +869,7 @@ async function importDb(file){
     }
     let ni=0;if(d.images&&typeof d.images==='object')for(const [n,u] of Object.entries(d.images)){if(cleanImgs([n]).length&&typeof u==='string'){try{await IMG.put(n,dataUrlToBlob(u));ni++}catch(e){}}}
     await refresh();toast('불러오기 성공.'+(ni?' (사진 '+ni+'장)':''));
-  }catch(e){toast('불러오다 멈췄어요: '+(e.message||e)+' — 다시 불러와 주세요.')}}
+  }catch(e){toast('불러오다 멈춤: '+(e.message||e)+' — 다시 불러오기.')}}
 function editList(title,hint,value,onSave){
   dlg.innerHTML='<form class="fm"><h3>'+esc(title)+'</h3><div class="f"><textarea id="lsIn" class="inp" style="min-height:220px">'+esc(value)+'</textarea><div class="hint">'+hint+'</div></div>'+
     '<div class="fb"><button type="button" class="btn" id="fx">취소</button><button type="submit" class="btn pri">저장</button></div></form>';
@@ -864,36 +880,36 @@ function userForm(){
     '<div class="fb"><button type="button" class="btn" id="fx">취소</button><button type="submit" class="btn pri">만들기</button></div></form>';
   dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();
     const r=await post('users',{name:$('uName').value.trim(),login:$('uLogin').value.trim(),password:$('uPw').value,role:$('uAdm').checked?'admin':'user'});
-    if(!r.ok){$('uErr').textContent=r.err==='dup'?'이미 있는 아이디예요.':(AUTH_ERR[r.err]||'만들지 못했어요.');return}
-    dlg.close();toast('계정을 만들었어요. 아이디와 처음 비밀번호를 그 선생님께 알려주세요.');loadUsers()};
+    if(!r.ok){$('uErr').textContent=r.err==='dup'?'이미 있는 아이디.':(AUTH_ERR[r.err]||'만들기 실패.');return}
+    dlg.close();toast('계정 만듦. 아이디와 처음 비밀번호를 그 선생님께 알려주기.');loadUsers()};
   $('fx').onclick=()=>dlg.close();dlg.showModal()}
 async function userUpdate(id,fields,msg){const r=await post('users',Object.assign({id},fields));
-  if(!r.ok){toast(r.err==='self'?'자기 자신은 바꿀 수 없어요.':(AUTH_ERR[r.err]||errMsg(r)));return}toast(msg);loadUsers()}
+  if(!r.ok){toast(r.err==='self'?'자기 자신은 변경 불가.':(AUTH_ERR[r.err]||errMsg(r)));return}toast(msg);loadUsers()}
 $('view').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;
   const row=b.closest('[data-u]'),uid=row&&row.dataset.u,u=uid&&USERS&&USERS.find(x=>x.id===uid);
   try{
-  if(k==='regpc'){if(!confirm('이 기기를 병원 PC로 등록할까요?\n등록하면 이 PC는 로그인 없이 누구나 열 수 있어요. 병원 액팅 PC에서만 하세요.'))return;
-    const r=await post('pc/register',{});if(r.ok){toast('병원 PC로 등록했어요.');boot()}else toast(errMsg(r))}
-  else if(k==='unpc'){if(!confirm('병원 PC 등록을 풀까요? 다음부터는 로그인해야 열려요.'))return;await post('pc/unregister',{});boot()}
+  if(k==='regpc'){if(!confirm('이 기기를 병원 PC로 등록하기?\n등록하면 이 PC는 로그인 없이 누구나 열 수 있음. 병원 액팅 PC에서만 할 것.'))return;
+    const r=await post('pc/register',{});if(r.ok){toast('병원 PC로 등록함.');boot()}else toast(errMsg(r))}
+  else if(k==='unpc'){if(!confirm('병원 PC 등록 풀기? 다음부터는 로그인해야 열림.'))return;await post('pc/unregister',{});boot()}
   else if(k==='logout')await logout();
   else if(k==='login'){showAuth()}
   else if(k==='adduser')userForm();
-  else if(k==='upw'&&u){const pw=prompt(u.name+' 선생님의 새 비밀번호 (6자 이상)');if(pw)userUpdate(u.id,{password:pw},'비밀번호를 바꿨어요.')}
-  else if(k==='urole'&&u)userUpdate(u.id,{role:u.role==='admin'?'user':'admin'},'권한을 바꿨어요.');
-  else if(k==='uact'&&u){if(u.active&&!confirm(u.name+' 선생님 계정을 사용 중지할까요?'))return;userUpdate(u.id,{active:!u.active},u.active?'사용 중지했어요.':'다시 사용할 수 있게 했어요.')}
+  else if(k==='upw'&&u){const pw=prompt(u.name+' 선생님의 새 비밀번호 (6자 이상)');if(pw)userUpdate(u.id,{password:pw},'비밀번호 변경함.')}
+  else if(k==='urole'&&u)userUpdate(u.id,{role:u.role==='admin'?'user':'admin'},'권한 변경함.');
+  else if(k==='uact'&&u){if(u.active&&!confirm(u.name+' 선생님 계정 사용 중지하기?'))return;userUpdate(u.id,{active:!u.active},u.active?'사용 중지함.':'다시 사용 가능하게 함.')}
   else if(k==='here'){toast('위치 확인 중…');const c=await getLocation();
-    if(c.accuracy>300&&!confirm('지금 위치 오차가 약 '+Math.round(c.accuracy)+'m라 정확하지 않아요. 그래도 이 위치로 설정할까요?'))return;
+    if(c.accuracy>300&&!confirm('지금 위치 오차가 약 '+Math.round(c.accuracy)+'m라 정확하지 않음. 그래도 이 위치로 설정하기?'))return;
     const r=await call('setPlace',{lat:c.latitude,lon:c.longitude,radius:AUTH.place?AUTH.place.radius:1500});
-    if(r.ok){AUTH.place=r.place;render();toast('병원 위치를 설정했어요.')}else toast(errMsg(r))}
+    if(r.ok){AUTH.place=r.place;render();toast('병원 위치 설정함.')}else toast(errMsg(r))}
   else if(k==='radius'){const v=prompt('반경 (m, 100~20000)',AUTH.place?AUTH.place.radius:1500);if(!v)return;
-    const r=await call('setPlace',Object.assign({},AUTH.place,{radius:+v}));if(r.ok){AUTH.place=r.place;render();toast('반경을 '+r.place.radius+'m로 바꿨어요.')}else toast('반경은 100~20000 사이 숫자로 넣어주세요.')}
+    const r=await call('setPlace',Object.assign({},AUTH.place,{radius:+v}));if(r.ok){AUTH.place=r.place;render();toast('반경을 '+r.place.radius+'m로 변경함.')}else toast('반경은 100~20000 사이 숫자로 입력.')}
   else if(k==='export')exportDb();
   else if(k==='import')$('impFile').click();
   else if(k==='names')editList('이름 목록',"한 줄에 한 명씩 (또는 쉼표로 구분)",S.listed.join('\n'),v=>call('setList',{key:'names',value:v.split(/[\n,]/).map(x=>x.trim()).filter(Boolean)}));
   else if(k==='periods')editList('약품 개봉 후 유효기간',"한 줄에 하나: <b>품목 | 기간 | 위치</b>  (예: 루브겔 | 개봉 후 4주 | 액팅서랍)<br>기간은 '7일', '4주', '6개월'처럼 숫자로 적으면 자동 계산 가능.",
     S.periods.map(p=>[p.item,p.period,p.place].filter((x,i)=>x||i<2).join(' | ')).join('\n'),
     v=>call('setList',{key:'periods',value:v.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[0]).map(a=>({item:a[0],period:a[1]||'',place:a[2]||''}))}));
-  }catch(err){if(err.message!=='login')toast(err.message||'실패했어요.')}
+  }catch(err){if(err.message!=='login')toast(err.message||'실패.')}
 });
 $('view').addEventListener('change',e=>{if(e.target.id==='impFile'&&e.target.files[0]){importDb(e.target.files[0]);e.target.value=''}});
 
