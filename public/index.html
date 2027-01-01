@@ -818,7 +818,7 @@ function secData(){
   const adm=isAdminUser(),pl=AUTH.place;
   let h='<div class="dgrid"><div class="col">';
   h+='<section class="sec"><div class="sh2"><h2>이 기기</h2></div>'+
-    (AUTH.pc?'<p><span class="ok">✓ 병원 PC로 등록됨</span> — 로그인 없이 열리고, 이름을 골라서 씀.</p>'
+    (AUTH.pc?'<p><span class="ok">✓ 병원 PC로 등록됨</span> —.</p>'
       :'<p>병원 PC로 등록되지 않은 기기.</p>')+
     (AUTH.user?'<p><b>'+esc(AUTH.user.name)+'</b>(으)로 로그인됨'+(adm?' · 관리자':'')+'</p>':'')+
     '<div class="dbtns">'+(adm&&!AUTH.pc?'<button type="button" class="btn pri" data-d="regpc">이 PC를 병원 PC로 등록</button>':'')+
