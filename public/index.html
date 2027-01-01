@@ -31,11 +31,11 @@ const $=id=>document.getElementById(id);
 const show=(id,cls,msg)=>{$(id).className='res '+cls;$(id).textContent=msg};
 $('ua').textContent='기기 정보: '+navigator.userAgent;
 $('b1').onclick=async()=>{show('r1','wait','확인 중…');
-  try{const r=await fetch('api/ping?t='+Date.now());const j=await r.json();
+  try{const r=await fetch('/api/ping?t='+Date.now());const j=await r.json();
     show('r1',j.ok?'ok':'bad',j.ok?'✓ 성공 ('+j.time+')':'✗ 응답이 이상해요')}
   catch(e){show('r1','bad','✗ 실패: '+e.message)}};
 $('b2').onclick=async()=>{show('r2','wait','확인 중…');
-  try{const r=await fetch('api/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'시험 인계 – 동관 NS20 2박스'})});
+  try{const r=await fetch('/api/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'시험 인계 – 동관 NS20 2박스'})});
     const j=await r.json();
     show('r2',j.ok&&j.got&&j.got.text?'ok':'bad',j.ok&&j.got&&j.got.text?'✓ 성공 (보낸 내용: '+j.got.text+')':'✗ 보낸 내용이 안 돌아왔어요')}
   catch(e){show('r2','bad','✗ 실패: '+e.message)}};
