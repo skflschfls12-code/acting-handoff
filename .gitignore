@@ -1,0 +1,4 @@
+# 로컬 시험용 임시 파일 (올리지 않음)
+.wrangler/
+node_modules/
+.dev.vars
