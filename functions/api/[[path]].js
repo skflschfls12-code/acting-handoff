@@ -49,6 +49,8 @@ export async function onRequest(ctx) {
     if (!who.pc && !who.user) return json({ ok: false, err: 'login' }, 401);
 
     if (path === 'rpc' && method === 'POST') {
+      // 비밀 기능 '반짝이기'는 관리자만
+      if (!isAdmin(who)) { if (body.item) delete body.item.flash; if (body.fields) delete body.fields.flash; }
       // 이름: 로그인한 사람은 계정 이름, 병원 PC는 화면에서 고른 이름
       const name = who.user ? who.user.name : String(body.name || '').trim().slice(0, 20);
       if (body.action === 'setList') return json(await setList(db, body.key, body.value));

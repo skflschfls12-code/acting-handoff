@@ -223,6 +223,10 @@ mark.hl{background:#FEF08A;color:inherit;padding:0 2px;border-radius:3px}
 .authbox .hint,.fm .hint{font-size:.8rem;color:var(--mut);margin:4px 0 0}
 .urow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 2px;border-top:1px solid var(--line)}
 .urow:first-of-type{border-top:0}.urow.off{opacity:.55}.urow .um{color:var(--mut);font-size:.85rem}.urow .ub{display:flex;gap:10px}
+/* 비밀 기능: 반짝이는 인계 (형광 노랑이 켜졌다 꺼졌다) */
+@keyframes hoFlash{0%,100%{background:#FFF45C}50%{background:transparent}}
+#hoList .it.flash,.it.flash{animation:hoFlash 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.it.flash{animation:none;background:#FFF45C}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-weight:500;font-size:.9rem;z-index:20;max-width:calc(100vw - 32px);display:none;align-items:center;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 #toast.on{display:flex}
 #toast button{background:none;border:0;color:#93C5FD;font-weight:700;padding:0}
@@ -370,7 +374,7 @@ function thumbs(x){const a=x.imgs||[];return a.length?'<div class="ths">'+a.map(
 function noteHtml(x){if(!x.note)return '';const k='nt-'+x.id;
   return '<details class="nt" data-k="'+k+'"'+(UI.open.has(k)?' open':'')+'><summary>메모 보기</summary><div class="tx">'+fmt(x.note)+'</div></details>'}
 function hoItem(x){const ntc=x.kind==='공지';
-  return '<div class="it'+(x.done?' done':'')+'" data-t="handoff" data-id="'+esc(x.id)+'">'+
+  return '<div class="it'+(x.done?' done':'')+(x.flash&&!x.done?' flash':'')+'" data-t="handoff" data-id="'+esc(x.id)+'">'+
     (ntc&&!x.done?'<span class="pin" title="공지">📢</span>':'<button type="button" class="ck" data-act="toggle" title="'+(x.done?'완료 취소':'해결 완료')+'">✓</button>')+
     '<div class="bd"><div class="tx">'+fmt(x.text)+'</div>'+thumbs(x)+noteHtml(x)+
     meta([mdw(x.date),'<span>'+esc(x.by)+'</span>',isPinned(x)?'<span class="bdg pinb">📌 고정</span>':'',ntc?'<span class="bdg ntc">공지</span>':'',isNew(x)?'<span class="bdg new">NEW</span>':'',doneTag(x,ntc?'내림':'해결'),
@@ -622,7 +626,7 @@ const FORMS={
     {k:'note',label:'펼쳐 보는 메모 (선택)',type:'textarea',ph:'더 자세히 적고 싶은 내용은 여기에. 목록에서는 접혀 있다가 [메모 보기]를 누르면 보임.'},
     {k:'imgs',label:'사진 (선택)',type:'imgs'},
     {k:'date',label:'날짜',type:'date',req:1},
-    {k:'pin',label:'해결될 때까지 매달 맨 위에 보이기',type:'check'}],
+    {k:'pin',label:'해결될 때까지 매달 맨 위에 보이기',type:'check'}].concat(isAdminUser()?[{k:'flash',label:'✨ 반짝이기',type:'check'}]:[]),   // 비밀 기능: 관리자만 보임
   task:()=>[{k:'date',label:'날짜',type:'date',req:1},{k:'shift',label:'근무',type:'seg',opts:shiftOpts,hint:'그 근무자가 꼭 해야 할 일만 적기.'},
     {k:'text',label:'할 일',type:'textarea',req:1,ph:'예) 약국청구물품 수령 시 동관 NS20 2박스 갚기'}],
   expiry:()=>[{k:'item',label:'항목',req:1,list:S.periods.map(p=>p.item),ph:'예) 루브겔'},{k:'place',label:'위치',ph:'예) 액팅서랍'},
