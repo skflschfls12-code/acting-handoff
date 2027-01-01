@@ -780,7 +780,10 @@ function accountMenu(){
 async function logout(){try{await post('logout',{})}catch(e){}sset('ho_seen_base',null);sset('ho_seen_base_set',null);ME='';sset('ho_name',null);boot()}
 
 // ===== 시작 =====
+const SITE='https://acting-handoff.pages.dev/';
 async function boot(){
+  // 저장한 html 파일로 열면 서버에 연결할 수 없음 → 주소로 열도록 안내
+  if(location.protocol==='file:'){authBox('<p>이 화면은 <b>파일</b>로 열려서 서버에 연결할 수 없음.<br>바로가기를 아래 주소로 다시 만들 것.</p><p><b>'+SITE+'</b></p><a class="btn pri wide" style="display:block;text-align:center;text-decoration:none" href="'+SITE+'">주소로 열기</a>');return}
   let me=null;try{me=await api('me')}catch(e){}
   if(!me||!me.ok){showMsg(me&&me.err==='nodb'?AUTH_ERR.nodb:'서버 연결 실패. 인터넷 연결 확인 후 다시 시도.');return}
   AUTH={pc:!!me.pc,user:me.user||null,place:me.place||null};USERS=null;
